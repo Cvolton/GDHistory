@@ -1,5 +1,7 @@
 import json
+from django.conf import settings
 from django.http import HttpResponse
+from django.utils.html import escape
 
 class NonHtmlDebugToolbarMiddleware(object):
     """
@@ -16,9 +18,9 @@ class NonHtmlDebugToolbarMiddleware(object):
 
     def __call__(self, request):
         response = self.get_response(request)
-        if request.GET.get('debug', None) is not None:
-            if response['Content-Type'] == 'application/json':
+        if settings.DEBUG and request.GET.get('debug', None) is not None:
+            if response.get('Content-Type', '').split(';')[0].strip() == 'application/json':
                 content = json.dumps(json.loads(response.content), sort_keys=True, indent=2)
-                response = HttpResponse(u'<html><body><pre>{}</pre></body></html>'.format(content))
+                response = HttpResponse(f'<html><body><pre>{escape(content)}</pre></body></html>')
 
         return response
