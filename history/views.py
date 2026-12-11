@@ -126,7 +126,7 @@ def search(request):
 		filters = []
 
 
-		if 'userID' in form.cleaned_data and form.cleaned_data['userID'] is not None and form.cleaned_data['userID'] != "" and re.match(r'[0-9,]*$', form.cleaned_data['userID']):
+		if 'userID' in form.cleaned_data and form.cleaned_data['userID'] is not None and form.cleaned_data['userID'] != "" and re.match(r'^\d+(,\d+)*$', form.cleaned_data['userID']):
 			if ',' not in form.cleaned_data['userID']:
 				user_int = int(form.cleaned_data['userID'])
 				user_group = GDUserGroup.objects.filter(users__online_id=user_int).first()
@@ -226,7 +226,7 @@ def search(request):
 			visible_query += f" (songArtistID {form.cleaned_data['songArtistID']})"
 
 		if 'exactName' in form.cleaned_data and form.cleaned_data['exactName'] is not None and form.cleaned_data['exactName'] != "":
-			filters.append(f"cache_level_name = \"{meili_utils.escape_string(form.cleaned_data['exactName'])}\"")
+			filters.append(f"cache_level_name = {meili_utils.escape_string(form.cleaned_data['exactName'])}")
 			visible_query += f" (exactName {form.cleaned_data['exactName']})"
 
 		if 'length' in form.cleaned_data and form.cleaned_data['length'] is not None:
