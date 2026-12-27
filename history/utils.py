@@ -65,6 +65,9 @@ def assign_key_no_pop(data, key):
 def get_data_path():
 	return os.getenv('DATA_PATH', 'data')
 
+def get_secondary_data_path():
+	return os.getenv('SECONDARY_DATA_PATH', 'secondary_data')
+
 def create_level_string(level_string):
 	from .models import LevelString
 

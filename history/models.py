@@ -1167,9 +1167,14 @@ class LevelString(models.Model):
 			'object_count': self.get_object_count(),
 		}
 
-	def get_file_path(self):
+	def get_file_path(self, check_secondary=True):
 		data_path = utils.get_data_path()
+		secondary_data_path = utils.get_secondary_data_path()
+		full_secondary_path = f"{secondary_data_path}/LevelString/{self.sha256[:2]}/{self.sha256}"
+		if check_secondary and os.path.exists(full_secondary_path):
+			return full_secondary_path
 		directory = f"{data_path}/LevelString/{self.sha256[:2]}"
+		second_directory = f"{directory}/{self.sha256[2:4]}"
 		if not os.path.exists(directory):
 			os.mkdir(directory)
 		return f"{directory}/{self.sha256}"
