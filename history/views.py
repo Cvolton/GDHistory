@@ -350,6 +350,8 @@ def download_record(request, record_id=None, online_id=None, format="gmd"):
 		return render(request, 'error.html', {'error': 'You do not have the rights to download this record'})
 	data = ccUtils.create_data_from_level_record(record, format == "gmd", False) #gdshare b64s the b64d desc already, so this is required
 	if 'k4' not in data:
+		if record.level_string is not None:
+			return render(request, 'error.html', {'error': f'This record does not contain any level data. If you have reached this page using a link claiming that the data is available, please report this bug immediately. Level string ID: {record.level_string.pk}, hash: {record.level_string.sha256} / {record.level_string.decompressed_sha256}'})
 		return render(request, 'error.html', {'error': 'This record does not contain any level data. If you have reached this page using a link claiming that the data is available, please report this bug immediately.'})
 
 	try:
