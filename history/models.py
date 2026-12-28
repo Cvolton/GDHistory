@@ -1191,7 +1191,7 @@ class LevelString(models.Model):
 				#unable to decode, store levelstring as is
 				print("unable to decode levelstring")
 
-		f = open(self.get_file_path(), "wb")
+		f = open(self.get_file_path(False), "wb")
 		f.write(level_string)
 		f.close()
 		self.calculate_file_size()
