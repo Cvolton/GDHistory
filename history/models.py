@@ -1168,16 +1168,14 @@ class LevelString(models.Model):
 		}
 
 	def get_file_path(self, check_secondary=True):
-		data_path = utils.get_data_path()
-		secondary_data_path = utils.get_secondary_data_path()
-		full_secondary_path = f"{secondary_data_path}/LevelString/{self.sha256[:2]}/{self.sha256}"
-		if check_secondary and os.path.exists(full_secondary_path):
-			return full_secondary_path
-		directory = f"{data_path}/LevelString/{self.sha256[:2]}"
-		second_directory = f"{directory}/{self.sha256[2:4]}"
-		if not os.path.exists(directory):
-			os.mkdir(directory)
-		return f"{directory}/{self.sha256}"
+		directory = f"{utils.get_data_path()}/LevelString/{self.sha256[:2]}"
+		path = f"{directory}/{self.sha256}"
+		if check_secondary and not os.path.exists(path):
+			secondary = f"{utils.get_secondary_data_path()}/LevelString/{self.sha256[:2]}/{self.sha256}"
+			if os.path.exists(secondary):
+				return secondary
+		os.makedirs(directory, exist_ok=True)
+		return path
 
 	def write_string(self, level_string):
 		import base64
