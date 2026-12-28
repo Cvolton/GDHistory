@@ -3,6 +3,7 @@ import history.utils
 import history.serverUtils
 from concurrent.futures import ThreadPoolExecutor
 import json
+import threading
 import os
 
 from django.core.management.base import BaseCommand, CommandError
@@ -44,8 +45,17 @@ class Command(BaseCommand):
 					os.rename(export_path, f"{imports_root}/ServerResponse-Processed/{filename}")
 
 		worker_count = (os.cpu_count() or 1) * 2
+		slots = threading.BoundedSemaphore(worker_count * 2)
+
+		def done(future):
+			slots.release()
+			if future.exception() is not None:
+				print(f"Import failed: {future.exception()!r}")
+
 		with ThreadPoolExecutor(max_workers=worker_count) as executor:
-			list(executor.map(process_file, enumerate(files)))
+			for item in enumerate(files):
+				slots.acquire()
+				executor.submit(process_file, item).add_done_callback(done)
 
 		if not options['skip_recalc']:
 			print("Recalculating")
